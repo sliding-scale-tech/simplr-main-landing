@@ -6,7 +6,6 @@ import { centred, chapters, clamp, ramp } from './chapters'
 function HeroCopy() {
   return (
     <div className="opening-copy">
-      <div className="property-label"><i aria-hidden="true" />Property Operations</div>
       <h1>From answering your next lead to managing your <em>entire portfolio.</em></h1>
       <p>Let your AI assistant answer inquiries, qualify leads, and book tours while your team manages properties, maintenance, rent payments, and owner reports in one connected workspace.</p>
       <div className="opening-actions">
@@ -21,7 +20,6 @@ function HeroCopy() {
 function SummaryCopy({ active }) {
   return (
     <div className="summary-copy" aria-hidden={!active} inert={active ? undefined : true}>
-      <div className="property-label"><i aria-hidden="true" />One connected workspace</div>
       <h2>From the first call to the <em>finished job.</em></h2>
       <p>Simplr’s AI answers inquiries and tenant calls around the clock. Your team runs leasing, properties, work orders, technicians, payment approvals and owner reports in one place.</p>
       <ul className="summary-points">
@@ -332,9 +330,6 @@ export default function WorkOrderStory() {
             <nav className="chapter-nav" aria-label="Work order chapters">
               {chapters.map((item,i)=><button key={item.label} type="button" aria-current={index===i?'step':undefined} onClick={()=>jump(i)}><span>{item.short}</span></button>)}
             </nav>
-            <div className="story-options"><button type="button" className="skip-story" aria-pressed={still} onClick={()=>{
-              scrollToChapter.current=index;setManual(index);setStill(!still)
-            }}>Step through</button><a className="skip-story" href="#portfolio-preview">Skip story</a></div>
           </div>
         </div>
       </div>

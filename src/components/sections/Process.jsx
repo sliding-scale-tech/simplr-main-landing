@@ -126,7 +126,6 @@ export default function Process() {
   return (
     <section id="how-it-works" className="pilot-section">
       <div className="container pilot-intro">
-        <span className="pp-eyebrow"><i></i>How it works</span>
         <h2>Go From Call to Live</h2>
         <p>No long onboarding. No contract required to start, most pilots start running within a week.</p>
       </div>

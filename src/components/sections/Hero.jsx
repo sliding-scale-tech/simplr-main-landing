@@ -18,7 +18,6 @@ export default function Hero() {
       <section className="portfolio-preview" id="portfolio-preview" aria-label="Portfolio preview">
         <div className="pp-wrap">
           <div className="pp-intro reveal">
-            <span className="pp-eyebrow"><i aria-hidden="true" />Inside Simplr</span>
             <h2>Your portfolio at a glance</h2>
             <p>Leasing, maintenance, payments and owner reports share one dashboard, and your AI assistant sums up the week.</p>
             <span className="badge-live">Illustrative data</span>
