@@ -1,6 +1,37 @@
+import { useEffect, useRef } from 'react'
+
+// Mock cards turn to face the pointer. Fine pointers only, and never with reduced motion.
+function useTilt(ref) {
+  useEffect(() => {
+    const root = ref.current
+    if (!root || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const rows = [...root.querySelectorAll('.answered-row')]
+    const off = []
+    for (const row of rows) {
+      let frame = 0, x = 0, y = 0
+      const apply = () => { frame = 0; row.style.setProperty('--tx', x.toFixed(3)); row.style.setProperty('--ty', y.toFixed(3)) }
+      const move = (e) => {
+        const card = row.querySelector('.mock-card'); if (!card) return
+        const r = card.getBoundingClientRect(), box = row.getBoundingClientRect()
+        // Normalised offset of the pointer from the card centre, measured across the whole row.
+        x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (box.width / 2)))
+        y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (box.height / 1.2)))
+        row.classList.add('is-tilting')
+        if (!frame) frame = requestAnimationFrame(apply)
+      }
+      const leave = () => { cancelAnimationFrame(frame); frame = 0; row.classList.remove('is-tilting'); row.style.removeProperty('--tx'); row.style.removeProperty('--ty') }
+      row.addEventListener('pointermove', move); row.addEventListener('pointerleave', leave)
+      off.push(() => { cancelAnimationFrame(frame); row.removeEventListener('pointermove', move); row.removeEventListener('pointerleave', leave) })
+    }
+    return () => off.forEach((f) => f())
+  }, [ref])
+}
+
 export default function Answered() {
+  const section = useRef(null)
+  useTilt(section)
   return (
-    <section className="answered-section">
+    <section className="answered-section" ref={section}>
       <div className="container">
         <div className="section-head">
           <h2 className="reveal">Leasing Meets Property Operations</h2>
@@ -80,6 +111,28 @@ export default function Answered() {
                 <div className="mock-list-item"><span>Owner report</span><b className="blue">Pending Review</b></div>
               </div>
             </div>
+          </div>
+        </div>
+        <div className="answered-row reverse reveal">
+          <div className="answered-visual">
+            <div className="mock-card tech-mock">
+              <div className="mock-inbox-head">
+                <span className="ic"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#ic-person"/></svg></span>
+                <div className="grow"><strong>My Jobs</strong><span>Technician app · Illustrative data</span></div>
+                <span className="tech-count">3 assigned</span>
+              </div>
+              <div className="tech-list">
+                <div className="tech-row active"><div><b>WO-014 · Broken window</b><span>Maple House · Unit 2B</span></div><em className="blue">Work in Progress</em></div>
+                <div className="tech-row"><div><b>WO-021 · Leaking tap</b><span>Cedar Court · Unit 4A</span></div><em className="purple">Up next</em></div>
+                <div className="tech-row"><div><b>WO-009 · Door lock</b><span>Maple House · Unit 1A</span></div><em className="green">Done · needs sign-off</em></div>
+              </div>
+            </div>
+          </div>
+          <div className="answered-text">
+            <div className="dot-icon purple" data-pattern="diamond"></div>
+            <h3>Dedicated Technician App</h3>
+            <p>Technicians get a focused app that shows the work orders assigned to them, so they can find each job quickly, complete it and send it back for sign-off.</p>
+            <span className="tagline">Assigned Work Orders | Job Progress | Completion Sign-off</span>
           </div>
         </div>
       </div>

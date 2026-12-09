@@ -1,0 +1,152 @@
+/*
+ * Dec 9 redesigns below the hero: portfolio dashboard band, "silence" stats, technician
+ * app row, pointer-tilt mock cards and the contact header. Uses the sky/blue tokens.
+ */
+
+/* ---------- Portfolio at a glance: one product window ---------- */
+.portfolio-preview { padding: clamp(64px, 8vw, 128px) 0; background: linear-gradient(180deg, #e6ecf5 0%, var(--sky-soft) 100%) }
+.pp-wrap { max-width: 1472px; margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1.4fr); gap: clamp(28px, 4vw, 72px); align-items: center }
+.pp-eyebrow { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; letter-spacing: .075em; text-transform: uppercase; color: var(--ink-soft) }
+.pp-eyebrow i { width: 18px; height: 13px; background: repeating-linear-gradient(90deg, var(--blue-text) 0 2px, transparent 2px 4px); transform: skew(-18deg) }
+.pp-intro h2 { margin: 16px 0 16px; font-size: clamp(34px, 3.6vw, 58px); line-height: 1.03; font-weight: 800; letter-spacing: -.047em; color: var(--ink); text-wrap: balance }
+.pp-intro p { font-size: clamp(16px, 1.2vw, 18px); line-height: 1.6; color: var(--ink-soft); max-width: 38ch }
+.pp-intro .badge-live { display: inline-block; margin-top: 22px; padding: 6px 12px; border-radius: 30px; background: #fff; border: 1px solid var(--studio-line); color: var(--ink-soft); font-size: 12.5px; font-weight: 500 }
+
+.pp-window { background: #fff; border: 1px solid var(--studio-line); border-radius: 22px; overflow: hidden; box-shadow: 0 50px 90px -50px rgba(38, 53, 108, .45), 0 12px 30px -20px rgba(38, 53, 108, .25) }
+.pp-bar { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: #f7f9fc; border-bottom: 1px solid var(--studio-line) }
+.pp-bar .traffic { display: flex; gap: 6px }
+.pp-bar .traffic span { width: 10px; height: 10px; border-radius: 50%; background: #dfe5ee }
+.pp-title { flex: 1; text-align: center; font-size: 12px; font-weight: 600; color: var(--ink-soft); padding-right: 48px }
+.pp-body { display: grid; grid-template-columns: 150px minmax(0, 1fr) }
+.pp-side { display: flex; flex-direction: column; gap: 2px; padding: 16px 10px; background: #fbfcfe; border-right: 1px solid var(--studio-line) }
+.pp-side span { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; font-size: 13px; font-weight: 500; color: var(--ink-soft) }
+.pp-side svg { width: 15px; height: 15px; flex: none }
+.pp-side .is-active { background: var(--blue-bg); color: var(--blue-text); font-weight: 600 }
+.pp-main { min-width: 0; padding: 18px 20px 20px }
+.pp-ai { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border-radius: 14px; background: linear-gradient(90deg, var(--blue-bg), #f6f8fd); border: 1px solid #dfe6f6 }
+.pp-ai-mark { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: #fff; color: var(--blue-text) }
+.pp-ai-mark svg { width: 14px; height: 14px }
+.pp-ai p { flex: 1; min-width: 0; font-size: 14px; line-height: 1.4; color: var(--ink) }
+.pp-ai p b { color: var(--blue-text) }
+.portfolio-preview .pp-ai .mic-btn { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--blue-text); color: #fff }
+.pp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 }
+.pp-tabs span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 30px; border: 1px solid var(--studio-line); background: #fff; color: var(--ink-soft); font-size: 12px; font-weight: 600 }
+.pp-tabs svg { width: 12px; height: 12px }
+.pp-tabs .is-active { background: var(--blue-text); border-color: var(--blue-text); color: #fff }
+.pp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
+.pp-tile { min-width: 0; min-height: 228px; display: flex; flex-direction: column; padding: 14px; border-radius: 14px; border: 1px solid var(--studio-line); background: #fff }
+.pp-k { font-size: 11px; font-weight: 600; color: var(--ink-faint) }
+.pp-tile strong { margin-top: 6px; font-size: clamp(30px, 2.6vw, 42px); line-height: 1.05; font-weight: 800; letter-spacing: -.04em; color: var(--blue-text) }
+.pp-tile strong.orange { color: var(--orange-text) }
+.pp-tile strong.green { color: var(--green-text) }
+.pp-l { margin-top: 3px; min-height: 2.8em; font-size: 12.5px; line-height: 1.35; color: var(--ink-soft) }
+.pp-bars { margin-top: auto; height: 64px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; align-items: end }
+.pp-bars span { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; font-size: 9.5px; color: var(--ink-faint) }
+.pp-bars i { width: 100%; height: calc(6px + var(--n) * 17px); border-radius: 4px; background: var(--sky-2) }
+.pp-bars span:not([style*="--n: 0"]) i { background: var(--blue-text) }
+.pp-split { margin-top: auto; height: 8px; display: flex; gap: 2px; border-radius: 5px; overflow: hidden }
+.pp-split .a { flex: 4; background: var(--blue-text) }
+.pp-split .b { flex: 2; background: var(--sky-3) }
+.pp-legend, .pp-queue, .pp-reports { list-style: none; padding: 0; display: grid; gap: 6px }
+.pp-legend { margin: 10px 0 0 }
+.pp-legend li { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-soft) }
+.pp-legend li b { margin-left: auto; color: var(--ink) }
+.pp-legend i { width: 7px; height: 7px; border-radius: 2px; flex: none }
+.pp-legend i.a { background: var(--blue-text) }
+.pp-legend i.b { background: var(--sky-3) }
+.pp-queue, .pp-reports { margin: auto 0 0 }
+.pp-queue li, .pp-reports li { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 8px 9px; line-height: 1.3; border-radius: 9px; background: #f7f9fc; font-size: 11.5px; color: var(--ink-soft) }
+.pp-queue em, .pp-reports em { flex: none; font-style: normal; font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 20px; color: var(--orange-text); background: var(--orange-bg) }
+.pp-reports em { color: var(--blue-text); background: var(--blue-bg) }
+@media (max-width: 1180px) {
+  .pp-wrap { grid-template-columns: 1fr }
+  .pp-intro { max-width: 720px }
+}
+@media (max-width: 860px) {
+  .pp-body { grid-template-columns: 1fr }
+  .pp-side { display: none }
+  .pp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 480px) {
+  .pp-main { padding: 14px }
+  .pp-ai p { font-size: 13px }
+  .pp-tile { min-height: 200px; padding: 12px }
+  .pp-queue li span, .pp-reports li { font-size: 10.5px }
+}
+
+/* ---------- The silence: three claims, three pictures ---------- */
+.silence-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin-bottom: 28px }
+.sg-card { position: relative; min-width: 0; padding: clamp(24px, 2.8vw, 42px); border-radius: 22px; background: #fff; border: 1px solid var(--studio-line); box-shadow: 0 24px 50px -40px rgba(38, 53, 108, .4) }
+.sg-card h3 { font-size: clamp(44px, 5vw, 80px); line-height: 1; font-weight: 800; letter-spacing: -.055em; color: var(--blue-text) }
+.sg-card p { margin-top: 12px; max-width: 34ch; font-size: 16px; line-height: 1.5; color: var(--ink-soft) }
+.sg-hours { grid-row: span 2; display: flex; flex-direction: column; justify-content: space-between; gap: 36px; background: linear-gradient(180deg, #fff 35%, #f2f5fb) }
+.sg-day { margin: 0 }
+.sg-day-bars { position: relative; height: clamp(150px, 15vw, 210px); display: grid; grid-template-columns: repeat(24, 1fr); gap: clamp(2px, .35vw, 5px); align-items: end }
+.sg-day-bars::before { content: ''; position: absolute; left: calc(9 / 24 * 100% - 3px); width: calc(8 / 24 * 100% + 2px); top: -14px; bottom: -6px; border: 1px dashed var(--sky-3); border-radius: 10px; background: rgba(237, 240, 251, .6) }
+.sg-day-bars i { position: relative; height: calc(var(--v) / 9 * 100%); border-radius: 5px 5px 2px 2px; background: var(--blue-text); transform-origin: bottom }
+.sg-day-bars i.open { background: var(--sky-3) }
+.sg-day-axis { position: relative; display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; color: var(--ink-faint) }
+.sg-open-label { position: absolute; left: calc(9 / 24 * 100%); width: calc(8 / 24 * 100%); text-align: center; color: var(--blue-text); font-weight: 600 }
+.sg-ring-card { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 36px) }
+.sg-ring { flex: none; width: clamp(96px, 9vw, 132px); transform: rotate(-90deg) }
+.sg-ring circle { fill: none; stroke: var(--sky-1); stroke-width: 12 }
+.sg-ring .sg-ring-fill { stroke: var(--blue-text); stroke-linecap: round; stroke-dasharray: 67 100 }
+.sg-race { display: grid; gap: 12px; margin-top: 24px }
+.sg-race div { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 12.5px; color: var(--ink-soft) }
+.sg-race i { display: block; height: 12px; border-radius: 6px; transform-origin: left }
+.sg-race .fast { background: var(--blue-text) }
+.sg-race .slow { width: calc(100% / 21); min-width: 6px; background: var(--sky-3) }
+@media (prefers-reduced-motion: no-preference) {
+  .sg-day-bars i { transform: scaleY(.04); transition: transform .7s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 28ms) }
+  .sg-hours.in-view .sg-day-bars i { transform: none }
+  .sg-ring .sg-ring-fill { stroke-dasharray: 0 100; transition: stroke-dasharray 1.2s cubic-bezier(.2, .8, .2, 1) .2s }
+  .sg-ring-card.in-view .sg-ring .sg-ring-fill { stroke-dasharray: 67 100 }
+  .sg-race i { transform: scaleX(0); transition: transform 1s cubic-bezier(.2, .8, .2, 1) .25s }
+  .sg-race .slow { transition-delay: .5s }
+  .sg-speed.in-view .sg-race i { transform: none }
+}
+@media (max-width: 900px) {
+  .silence-grid { grid-template-columns: 1fr }
+  .sg-hours { grid-row: auto }
+}
+@media (max-width: 520px) {
+  .sg-open-label { font-size: 11px; left: calc(6 / 24 * 100%); width: calc(14 / 24 * 100%) }
+  .sg-race div { grid-template-columns: 1fr; gap: 6px }
+  .sg-ring-card { flex-direction: column; align-items: flex-start }
+}
+
+/* ---------- Leasing Meets Property Operations: tilt toward the pointer ---------- */
+.answered-row { --tx: -.4; --ty: -.36 }
+.answered-row.reverse { --tx: .4 }
+.answered-visual { perspective: 900px }
+.answered-visual .mock-card, .answered-row.reverse .mock-card, .answered-row:hover .mock-card {
+  position: relative; transform-style: preserve-3d;
+  transform: rotateY(calc(var(--tx) * 18deg)) rotateX(calc(var(--ty) * -14deg));
+  box-shadow: calc(var(--tx) * -16px) calc(20px - var(--ty) * 10px) 40px -14px rgba(38, 53, 108, .3), 0 2px 6px rgba(38, 53, 108, .08);
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1), box-shadow .6s cubic-bezier(.2, .8, .2, 1);
+}
+.answered-row.is-tilting .mock-card { transition: transform .12s linear, box-shadow .12s linear }
+.answered-visual .mock-card > * { transform: translateZ(26px) }
+.answered-visual .mock-card::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(circle at calc(50% + var(--tx) * 60%) calc(50% + var(--ty) * 60%), rgba(255, 255, 255, .7), transparent 55%);
+}
+.answered-row.is-tilting .mock-card::after { opacity: 1 }
+@media (prefers-reduced-motion: reduce) {
+  .answered-visual .mock-card, .answered-row.reverse .mock-card, .answered-row:hover .mock-card { transform: none }
+}
+.mock-card.tech-mock { max-width: 390px }
+.tech-count { flex: none; padding: 4px 9px; border-radius: 20px; background: var(--blue-bg); color: var(--blue-text); font-size: 11px; font-weight: 700; white-space: nowrap }
+.tech-list { display: grid; gap: 8px }
+.tech-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border-soft); background: #fbfcfe }
+.tech-row.active { border-color: #cfd8f3; background: var(--blue-bg) }
+.tech-row b { display: block; font-size: 13px }
+.tech-row span { font-size: 11.5px; color: var(--ink-faint) }
+.tech-row em { flex: none; white-space: nowrap; text-align: right; font-style: normal; font-size: 11px; font-weight: 700; line-height: 1.3 }
+.tech-row em.blue { color: var(--blue-text) }
+.tech-row em.purple { color: var(--purple-text) }
+.tech-row em.green { color: var(--green-text) }
+
+/* ---------- Contact header: one left edge for headline and subtext ---------- */
+.contact-section .section-head h2 { margin: 0 0 18px; max-width: 22ch; text-wrap: balance }
+.contact-section .section-head > p { margin: 0; max-width: 56ch; font-size: clamp(16px, 1.2vw, 18px) }
