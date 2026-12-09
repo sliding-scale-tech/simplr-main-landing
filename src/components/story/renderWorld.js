@@ -53,9 +53,6 @@ export async function createWorld(mount, getProgress, aborted, canvas, context, 
   let renderer
   try {renderer=new WebGLRenderer({canvas,context,alpha:true,antialias:true})} catch {return null}
   const releaseRenderer=()=>{renderer.dispose();renderer.forceContextLoss()}
-  // Decode in background workers so the main thread stays free (not a React hook).
-  // oxlint-disable-next-line react-hooks/rules-of-hooks
-  if (MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(2)
   const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/story/maple-house.glb').catch(()=>null)
   if (!gltf) {releaseRenderer();return null}
   const scene=new Scene()
