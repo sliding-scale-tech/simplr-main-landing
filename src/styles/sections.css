@@ -288,3 +288,8 @@
 @keyframes ops-blink { to { filter: saturate(1.6) brightness(1.04); transform: translateY(-2px) } }
 @media (max-width: 1080px) { .ops-grid { grid-template-columns: 1fr 1fr } .ops-trust { grid-column: 1 / -1 } .ops-head { grid-template-columns: 1fr; align-items: start } }
 @media (max-width: 680px) { .ops-grid { grid-template-columns: 1fr } .ops-scene { height: 196px; padding: 18px } .ops-body { padding: 20px 20px 24px } }
+
+/* Accessibility: secondary text meets WCAG AA contrast (4.5:1) on white and the light panels. */
+:root { --ink-faint: #6b6f78 }
+#accList .acc-num { color: #5f6470 }
+.pp-queue em { color: #94460a }

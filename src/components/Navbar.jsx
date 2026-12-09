@@ -23,7 +23,7 @@ export default function Navbar() {
     <header className={onDemo ? 'nav nav--demo' : 'nav'} id="nav">
       <div className="nav-inner">
         <Link to={`${ROUTES.home}#top`} className="logo" aria-label="Simplr home">
-          <img src="/Logo.png" alt="Simplr" />
+          <img src="/Logo.webp" alt="Simplr" width="104" height="36" />
         </Link>
         <nav className="nav-links" id="navLinks">
           {SECTIONS.map((s) => (

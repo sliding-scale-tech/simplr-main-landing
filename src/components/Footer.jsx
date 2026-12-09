@@ -8,7 +8,7 @@ export default function Footer() {
         <div className="footer-top">
           <div className="footer-brand">
             <Link to={`${ROUTES.home}#top`} className="logo">
-              <img src="/Logo.png" alt="Simplr" />
+              <img src="/Logo.webp" alt="Simplr" width="104" height="36" />
             </Link>
             <p>
               Simplr answers, qualifies, and books tours for every rental inquiry, day or night, so residential
