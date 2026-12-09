@@ -132,7 +132,7 @@ export default function WorkOrderStory() {
       const cap=caption.current?.getBoundingClientRect(), stickyBox=sticky.getBoundingClientRect()
       const captionTop=mobile?H-90:Math.min(cap&&cap.height?cap.top-stickyBox.top-18:H,H-90-Math.max(cap?.height||0,H<700?150:190))
       const bottom=mobile?f.y+f.h-8:H-90
-      const fit=(x,y,w,h,limit=bottom)=>[Math.min(Math.max(x,gutter),W-gutter-w),Math.min(Math.max(y,12),limit-h)]
+      const fit=(x,y,w,h,limit=bottom)=>[Math.min(Math.max(x,gutter),W-gutter-w),Math.max(12,Math.min(y,limit-h))]
 
       // Broken-window pin, top right of the pane.
       const [wx,wy]=pts.window
@@ -143,8 +143,14 @@ export default function WorkOrderStory() {
       // The phone sits beside Maya; the paper rides in its screen until the call ends.
       const ph=phoneEl.current, pw=ph.offsetWidth, phh=ph.offsetHeight
       const [tx]=pts.tenant, [,py]=pts.phone
-      const side=mobile?gutter:tx-pw-Math.max(36,W*.035)
-      const [phx,phy]=fit(side,py-phh*.45,pw,phh,mobile?bottom:captionTop)
+      // Desktop: left of Maya, but never over the caption card: if it would overlap,
+      // it moves to the centre-left, just right of the caption, at full height.
+      let side=mobile?gutter:tx-pw-Math.max(36,W*.035), limit=mobile?bottom:captionTop
+      if (!mobile) {
+        const capRight=(cap?cap.left-stickyBox.left:gutter)+Math.min(410,W*.32)
+        if (side<capRight+20) {side=capRight+28;limit=H-92}
+      }
+      const [phx,phy]=fit(side,py-phh*.45,pw,phh,limit)
       const phoneIn=ramp(.2,.228,p), phoneOut=ramp(.34,.375,p)
       set('--phone-x',phx+'px');set('--phone-y',(phy+(1-phoneIn)*24)+'px')
       set('--phone-alpha',phoneIn*(1-phoneOut))

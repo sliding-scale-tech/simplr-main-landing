@@ -157,7 +157,7 @@ export async function createWorld(mount, getProgress, aborted, canvas, context, 
     // Camera: one continuous move through every beat.
     eye.set(8,8.9,13);target.set(0,2.0,0);let width=10.9
     eye.lerp(dest.copy(windowAt).add(closeView),inspect);target.lerp(windowAt,inspect);width=lerp(width,5.5,inspect)
-    aim.copy(windowAt).lerp(phoneAt,.62)
+    aim.copy(windowAt).lerp(phoneAt,1.6)
     eye.lerp(dest.copy(aim).add(closeView),call);target.lerp(aim,call);width=lerp(width,6.9,call)
     aim.set(.3,2.1,.9)
     eye.lerp(dest.copy(aim).add(closeView),draft);target.lerp(aim,draft);width=lerp(width,7.8,draft)
