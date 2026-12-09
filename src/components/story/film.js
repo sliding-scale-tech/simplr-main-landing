@@ -1,5 +1,7 @@
 /** The same Blender camera path, for browsers without WebGL. Each sheet contains
  * six adjacent views. Keep only the current sheet and its neighbors decoded. */
+import { toLegacy } from './chapters'
+
 export async function createFilm(mount, getProgress, aborted) {
   const response=await fetch('/story/film/index.json')
   if(!response.ok||aborted())return null
@@ -28,7 +30,7 @@ export async function createFilm(mount, getProgress, aborted) {
     img.src='/story/film/sheet-'+i+'.webp'
   }
   function draw(p) {
-    const frame=p*1000
+    const frame=toLegacy(p)*1000
     let lo=0,hi=frames.length-1
     while(lo<hi){const mid=(lo+hi+1)>>1;if(frames[mid][0]>frame)hi=mid-1;else lo=mid}
     if(lo+1<frames.length && frame-frames[lo][0]>frames[lo+1][0]-frame)lo++
