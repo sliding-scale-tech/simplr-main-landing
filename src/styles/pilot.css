@@ -1,0 +1,109 @@
+/* "Go From Call to Live": pinned clay 3D story (Process.jsx + pilot/pilotWorld.js). */
+.pilot-section { position: relative; background: linear-gradient(180deg, #eef1f6 0%, #e3e9f3 55%, #d7e0ee 100%) }
+.pilot-section::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
+  background-size: 80px 80px; mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent) }
+.pilot-intro { position: relative; padding-top: clamp(72px, 9vw, 132px); padding-bottom: 8px }
+.pilot-intro h2 { margin: 16px 0 14px; font-size: clamp(38px, 4.6vw, 72px); line-height: 1; font-weight: 800; letter-spacing: -.05em; color: var(--ink) }
+.pilot-intro p { max-width: 52ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; color: var(--ink-soft) }
+
+.pilot-runway { position: relative; height: 420vh }
+.pilot-sticky { position: sticky; top: var(--nav-h, 72px); height: calc(100vh - var(--nav-h, 72px)); min-height: 560px; display: flex; align-items: center; overflow: hidden }
+.pilot-grid { width: 100%; height: 100%; display: grid; grid-template-columns: minmax(300px, .72fr) minmax(0, 1.5fr); gap: clamp(20px, 3vw, 48px); align-items: center }
+
+.pilot-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; position: relative; z-index: 2 }
+.pilot-steps button { position: relative; width: 100%; display: grid; grid-template-columns: 44px 1fr; gap: 14px; text-align: left; padding: 18px 20px 20px; border-radius: 18px;
+  border: 1px solid transparent; background: transparent; color: inherit; font: inherit; cursor: pointer; overflow: hidden;
+  transition: background .45s var(--ease), border-color .45s var(--ease), box-shadow .45s var(--ease), transform .45s var(--ease) }
+.pilot-steps button:hover { background: rgba(255, 255, 255, .5) }
+.pilot-steps button:focus-visible { outline: 2px solid var(--blue-text); outline-offset: 2px }
+.pilot-num { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: rgba(255, 255, 255, .7); border: 1px solid var(--studio-line);
+  font-size: 14px; font-weight: 700; color: var(--ink-faint); font-variant-numeric: tabular-nums; transition: all .45s var(--ease) }
+.pilot-text { display: grid; gap: 4px; min-width: 0 }
+.pilot-tag { font-size: 11px; font-weight: 700; letter-spacing: .09em; color: var(--ink-faint) }
+.pilot-text strong { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.2; font-weight: 700; letter-spacing: -.03em; color: var(--ink-soft); transition: color .45s var(--ease) }
+.pilot-body { display: block; max-height: 0; opacity: 0; font-size: 15px; line-height: 1.55; color: var(--ink-soft); transition: max-height .55s var(--ease), opacity .45s var(--ease), margin .55s var(--ease) }
+.pilot-fill { position: absolute; left: 20px; right: 20px; bottom: 0; height: 3px; border-radius: 3px; background: rgba(44, 62, 163, .1); overflow: hidden }
+.pilot-fill::after { content: ""; position: absolute; inset: 0; background: var(--blue-text); transform-origin: left; transform: scaleX(var(--fill, 0)) }
+.pilot-steps li.is-active button { background: #fff; border-color: var(--studio-line); box-shadow: 0 30px 60px -36px rgba(38, 53, 108, .45); transform: translateX(6px) }
+.pilot-steps li.is-active .pilot-num { background: var(--blue-text); border-color: var(--blue-text); color: #fff }
+.pilot-steps li.is-active .pilot-tag { color: var(--blue-text) }
+.pilot-steps li.is-active strong { color: var(--ink) }
+.pilot-steps li.is-active .pilot-body { max-height: 9em; opacity: 1; margin-top: 4px }
+.pilot-body { overflow: hidden }
+
+.pilot-stage { position: relative; height: min(100%, 760px); min-height: 480px; border-radius: 32px }
+.pilot-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 6%, #000 90%, transparent); mask-composite: intersect; -webkit-mask-composite: source-in; transition: opacity .8s var(--ease) }
+.pilot-stage.has-gl canvas { opacity: 1 }
+
+.pilot-card { position: absolute; left: 50%; top: 50%; width: min(330px, 86%); padding: 18px 18px 16px; border-radius: 20px; background: rgba(255, 255, 255, .9);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 40px 80px -40px rgba(38, 53, 108, .5), 0 10px 24px -16px rgba(38, 53, 108, .3);
+  opacity: 0; visibility: hidden; transform: translateY(calc((1 - var(--k, 0)) * 14px)) scale(calc(.96 + var(--k, 0) * .04)); will-change: transform, opacity; z-index: 3 }
+.pilot-stage.no-gl .pilot-card, .pilot-stage:not(.has-gl) .pilot-card { left: 50%; top: 50%; translate: -50% -50% }
+.pc-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 30px; background: var(--orange-bg); color: var(--orange-text); font-size: 11.5px; font-weight: 700 }
+.pc-badge i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent) }
+.pc-badge.blue { background: var(--blue-bg); color: var(--blue-text) }
+.pc-badge.green { background: var(--green-bg); color: var(--green-text) }
+.pc-head { display: flex; align-items: center; gap: 10px; margin-top: 12px }
+.pc-head strong { font-size: 16px; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
+.pc-icon { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--blue-bg); color: var(--blue-text) }
+.pilot-card > p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft) }
+.pilot-card ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px }
+.pilot-card ul li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 10px; background: #f6f8fc; font-size: 12.5px; color: var(--ink-soft) }
+.pilot-card ul li b { color: var(--ink); font-weight: 600; text-align: right }
+.pc-checks li { justify-content: flex-start !important; align-items: center }
+.pc-checks i { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--sky-3); transition: all .35s var(--ease) }
+.pilot-card[data-done="1"] .pc-checks li:nth-child(-n+1) i,
+.pilot-card[data-done="2"] .pc-checks li:nth-child(-n+2) i,
+.pilot-card[data-done="3"] .pc-checks li i { border-color: var(--green-text); background: var(--green-text) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat }
+.pc-meter { margin-top: 12px; height: 6px; border-radius: 6px; background: var(--blue-bg); overflow: hidden }
+.pc-meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--blue-text), #5a78e0); transform-origin: left; transform: scaleX(var(--b, 0)) }
+.pc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px }
+.pc-stats div { padding: 10px; border-radius: 12px; background: #f6f8fc; display: grid; gap: 2px }
+.pc-stats strong { font-size: 26px; font-weight: 800; letter-spacing: -.04em; line-height: 1; color: var(--blue-text); font-variant-numeric: tabular-nums }
+.pc-stats strong.purple { color: var(--purple-text) }
+.pc-stats strong.green { color: var(--green-text) }
+.pc-stats span { font-size: 11px; line-height: 1.3; color: var(--ink-soft) }
+.pc-note { display: block; margin-top: 10px; font-size: 11px; color: var(--ink-faint) }
+
+@media (max-width: 1180px) {
+  .pilot-grid { grid-template-columns: minmax(260px, .8fr) minmax(0, 1.3fr) }
+  .pilot-steps button { padding: 14px 16px 16px; grid-template-columns: 38px 1fr; gap: 12px }
+  .pilot-num { width: 38px; height: 38px; border-radius: 12px }
+  .pilot-body { font-size: 14px }
+  .pilot-stage .pilot-card { left: 0 !important; top: auto !important; bottom: 12px; translate: none !important; width: min(300px, 70%) }
+  .pilot-card > p { display: none }
+}
+
+@media (max-width: 900px) {
+  .pilot-runway { height: 380svh }
+  .pilot-sticky { height: calc(100svh - var(--nav-h, 64px)); min-height: 0; align-items: stretch }
+  .pilot-grid { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: 8px; padding-top: 10px; padding-bottom: 14px }
+  /* only the active step shows, as a compact header above the stage */
+  .pilot-steps { display: block }
+  .pilot-steps li { display: none }
+  .pilot-steps li.is-active { display: block }
+  .pilot-steps li.is-active button { transform: none; padding: 14px 14px 16px; box-shadow: 0 20px 40px -30px rgba(38, 53, 108, .45) }
+  .pilot-text strong { font-size: 18px }
+  .pilot-body { font-size: 13.5px; line-height: 1.5 }
+  .pilot-stage { height: 100%; min-height: 0 }
+  .pilot-stage .pilot-card { left: 50% !important; top: auto !important; bottom: 4px; translate: -50% 0 !important; width: min(340px, 94%); padding: 14px 14px 12px }
+  .pilot-card > p { display: none }
+  .pilot-card ul { margin-top: 10px; gap: 4px }
+  .pilot-card ul li { padding: 6px 9px; font-size: 12px }
+  .pc-stats strong { font-size: 22px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pilot-steps button, .pilot-body, .pilot-num, .pc-checks i { transition: none }
+  .pilot-card { transform: none }
+}
+@media (max-width: 900px) and (max-height: 720px) {
+  .pilot-body { display: none !important }
+  .pilot-steps li.is-active button { padding: 10px 12px 12px }
+  .pilot-card ul li:nth-child(n+3), .pc-note { display: none }
+  .pilot-card { padding: 12px }
+  .pc-head { margin-top: 8px }
+}

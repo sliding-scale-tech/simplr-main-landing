@@ -1,4 +1,4 @@
-# LeaseOps React Port — Team Rules (set by the lead designer; non-negotiable)
+# Simplr React Port — Team Rules (set by the lead designer; non-negotiable)
 
 Goal: the React app must be **visually and behaviourally identical** to the source static site —
 every section, every breakpoint (1440 / 991 / 767 / 479), every animation/interaction — and hit
@@ -8,7 +8,7 @@ Lighthouse Performance 100 and Accessibility 100.
 This is a plain, hand-built HTML/CSS/vanilla-JS site (no Webflow, no build tooling) — TWO real
 pages: `reference/original/index.html` (home) and `reference/original/demo.html` (the "watch it
 answer a call" widget, linked from Home's "Try Demo"/"Book a Call" CTAs). Routes: `/` and `/demo`.
-`~/Desktop/LeaseOps/leaseops-landing-page (1).html` and `~/Desktop/LeaseOps/Demo call/` are
+Legacy desktop copies are
 excluded — byte-identical duplicate and an orphaned earlier draft of the demo widget respectively,
 neither linked from the real pages. Don't port them.
 

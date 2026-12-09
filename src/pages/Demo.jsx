@@ -180,14 +180,9 @@ export default function Demo() {
   return (
     <div className="demo-page">
     <div className="page-shell">
-      <div className="demo-bg" aria-hidden="true">
-        <div className="cross cross1">+</div>
-        <div className="cross cross2">+</div>
-        <div className="cloud cloud1"></div>
-        <div className="cloud cloud2"></div>
-      </div>
-
       <main className="hero" id="demo">
+        <div className="demo-intro">
+          <div className="demo-intro-copy">
         <div className="eyebrow">
           <span className="eyebrow-dot"></span> Live after hours leasing demo
         </div>
@@ -202,6 +197,9 @@ export default function Demo() {
           </button>
         </div>
 
+          </div>
+          <div className="demo-telephone" aria-hidden="true"><img src="/story/leasing.webp" width="490" height="330" alt="" /></div>
+        </div>
         <div className="demo-stage">
           <div className="call-demo-widget">
             <div className="cdw-header">

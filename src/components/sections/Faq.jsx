@@ -4,7 +4,7 @@ const FAQ_ITEMS = [
     open: true,
     question: 'What is Simplr?',
     answer:
-      "Simplr is a done for you leasing operations service for residential property management companies, not software you have to run yourself. We answer, qualify, and schedule tours for every rental inquiry around the clock, with a live dashboard so you always see exactly what's happening with every lead.",
+      'Simplr is a workspace for residential property management teams. Its AI assistant answers rental inquiries, qualifies leads, and books tours, while your team manages properties, tenant records, work orders, rent payments, and owner reporting in one place.',
   },
   {
     id: '2',
@@ -30,16 +30,16 @@ const FAQ_ITEMS = [
   {
     id: '5',
     open: false,
-    question: 'Will this replace my leasing team?',
+    question: 'How are rent payments handled?',
     answer:
-      "No. It replaces the phones and inbox coverage your team can't physically maintain 24/7, so your leasing team spends their time running the tours and closing leases that are actually ready, instead of chasing every inquiry.",
+      'Tenants can pay through Stripe or by direct bank transfer. Authorized staff check bank transfers against bank statements before marking the payments as verified in Simplr.',
   },
   {
     id: '6',
     open: false,
-    question: 'What are the next steps if we want to move forward?',
+    question: 'Are owner reports sent automatically?',
     answer:
-      "Book a demo call and tell us about your portfolio. We'll walk through what a recovered lead looks like for your properties, then configure and launch a working pilot agent, most start running within a week.",
+      'No. Simplr automatically prepares monthly reports using recorded rent and expenses. Your team can review and edit each report before manually sending it to the property owner.',
   },
 ]
 
@@ -78,7 +78,7 @@ export default function Faq() {
         <div className="section-head">
           <h2 className="reveal">Everything you need to know</h2>
           <p className="reveal delay-1">
-            Whether you're creating content solo or collaborating with a team, there's a plan designed for your workflow.
+            Common questions about getting started with Simplr and managing your portfolio.
           </p>
         </div>
 

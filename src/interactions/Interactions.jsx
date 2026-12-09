@@ -62,7 +62,7 @@ export default function Interactions() {
       if (target) {
         e.preventDefault()
         const y = target.getBoundingClientRect().top + window.scrollY - 80
-        window.scrollTo({ top: y, behavior: 'smooth' })
+        window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
       }
     }
     document.addEventListener('click', onClick)
@@ -141,6 +141,10 @@ export default function Interactions() {
     function animateCount(el) {
       const to = parseFloat(el.getAttribute('data-count-to'))
       const suffix = el.getAttribute('data-suffix') || ''
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.textContent = to + suffix
+        return
+      }
       let start = null
       const duration = 1400
       function step(ts) {

@@ -1,24 +1,27 @@
 const ACC_ITEMS = [
   {
     step: '1',
+    art: 'payments',
     num: '001',
-    title: 'For Owners/President',
-    winLabel: 'FOR OWNERS/PRESIDENT',
-    text: "You're already wearing the ops hat because the company's too lean for a dedicated layer. This covers your leasing pipeline without pulling you further into the weeds.",
+    title: 'For Owners/Presidents',
+    winLabel: 'FOR OWNERS/PRESIDENTS',
+    text: 'See how your portfolio is performing across leasing, rent collection, and expenses. Stay on top of approvals and review monthly owner reports before they go out.',
   },
   {
     step: '2',
+    art: 'records',
     num: '002',
-    title: 'For Project Managers',
-    winLabel: 'FOR PROJECT MANAGERS',
-    text: 'You were hired to keep the machine running. This adds 24/7 coverage and a real dashboard for owner reporting, without adding headcount.',
+    title: 'For Property Managers',
+    winLabel: 'FOR PROPERTY MANAGERS',
+    text: 'Keep track of leads, tours, units, and tenant requests in one place. Assign work orders and see which requests still need a response.',
   },
   {
     step: '3',
+    art: 'maintenance',
     num: '003',
-    title: 'For Leasing Managers/Team',
-    winLabel: 'FOR LEASING MANAGERS/TEAM',
-    text: "A 1 to 3 person team can't cover phones after hours. This catches every after hours lead, qualifies it, and books the tour, so your team only handles showings that are actually ready.",
+    title: 'Property Maintenance Teams',
+    winLabel: 'PROPERTY MAINTENANCE TEAMS',
+    text: 'See your assigned work orders, update job progress, and send completed work for sign-off.',
   },
 ]
 
@@ -28,7 +31,7 @@ export default function Everyone() {
       <div className="container">
         <div className="section-head">
           <h2 className="reveal">Built for everyone</h2>
-          <p className="reveal delay-1">Whether you're the management company owner, project manager or just a member in the lease management team, manage freely without any hassle.</p>
+          <p className="reveal delay-1">From portfolio oversight to daily property management and repairs, Simplr gives each team a clear view of the work they manage.</p>
         </div>
 
         <div className="acc-list reveal" id="accList">
@@ -48,7 +51,7 @@ export default function Everyone() {
                     </div>
                     <div className="acc-window-body">
                       <span className="acc-window-num">{item.num}</span>
-                      <div className="acc-window-icon"><div className="dot-icon purple" data-pattern="diamond" style={{margin:0}}></div></div>
+                      <div className="acc-window-icon"><img src={`/story/${item.art}.webp`} loading="lazy" alt="" /></div>
                       <div className="acc-window-text">
                         <h4>{item.title}</h4>
                         <p>{item.text}</p>

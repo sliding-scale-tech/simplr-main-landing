@@ -146,3 +146,7 @@
 .demo-page .cdw-checklist h2 {
   color: #767676; /* was var(--muted-2) #8b8b8b (bold) on #fff, 3.40:1 -> 4.54:1 */
 }
+
+/* Reviewed timeline state uses the existing brand blue for both label and dot. */
+.timeline .tl-item.tl-reviewed { color: var(--blue-text); }
+.timeline .tl-reviewed .dot { background: var(--blue-text); }

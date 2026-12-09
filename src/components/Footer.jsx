@@ -11,7 +11,7 @@ export default function Footer() {
               <img src="/Logo.png" alt="Simplr" />
             </Link>
             <p>
-              Leasops answers, qualifies, and books tours for every rental inquiry, day or night, so residential
+              Simplr answers, qualifies, and books tours for every rental inquiry, day or night, so residential
               property managers never lose a lead to a missed call.
             </p>
           </div>
