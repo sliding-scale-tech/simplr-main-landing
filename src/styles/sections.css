@@ -157,7 +157,7 @@
 .story-bar { display: grid; grid-template-columns: 1fr auto 1fr }
 .story-bar .chapter-nav { justify-self: center }
 @media (max-width: 760px) { .story-bar { grid-template-columns: 1fr } .story-bar .chapter-nav { justify-self: stretch } }
-/* Hero: Try Demo needs to stand off the sky gradient. */
+/* Hero: outline buttons need to stand off the sky gradient. */
 .opening-actions .btn-outline { background: #fff; border: 1.5px solid #b9c7e2; color: var(--blue-text); box-shadow: 0 10px 24px -16px rgba(44, 62, 163, .55) }
 .opening-actions .btn-outline:hover { border-color: var(--blue-text); background: #fff; box-shadow: 0 14px 28px -16px rgba(44, 62, 163, .6) }
 
@@ -288,3 +288,78 @@
 @keyframes ops-blink { to { filter: saturate(1.6) brightness(1.04); transform: translateY(-2px) } }
 @media (max-width: 1080px) { .ops-grid { grid-template-columns: 1fr 1fr } .ops-trust { grid-column: 1 / -1 } .ops-head { grid-template-columns: 1fr; align-items: start } }
 @media (max-width: 680px) { .ops-grid { grid-template-columns: 1fr } .ops-scene { height: 196px; padding: 18px } .ops-body { padding: 20px 20px 24px } }
+
+/* Accessibility: secondary text meets WCAG AA contrast (4.5:1) on white and the light panels. */
+:root { --ink-faint: #6b6f78 }
+#accList .acc-num { color: #5f6470 }
+.pp-queue em { color: #94460a }
+
+/* ===== Book a Call: navbar CTA, sending state, success moment ===== */
+.nav-actions .nav-cta { white-space: nowrap }
+.book-honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0 }
+.contact-form { position: relative }
+.contact-form.is-sending .contact-field { opacity: .6; transition: opacity .3s ease }
+.contact-form-note.is-error { color: var(--red-text) }
+.contact-form-note a { color: var(--blue-text); text-decoration: underline }
+.book-sending { display: inline-flex; align-items: baseline; gap: 3px }
+.book-sending i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: book-dot 1s infinite ease-in-out }
+.book-sending i:first-of-type { margin-left: 3px }
+.book-sending i:nth-of-type(2) { animation-delay: .15s }
+.book-sending i:nth-of-type(3) { animation-delay: .3s }
+@keyframes book-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0) } 40% { opacity: 1; transform: translateY(-3px) } }
+
+.book-success {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  min-height: 100%; padding: 24px 8px; animation: book-in .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.book-success h3 { margin: 26px 0 10px; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.1; letter-spacing: -.03em; outline: none }
+.book-success h3 em { font-style: normal; color: var(--blue-text) }
+.book-success > p { max-width: 36ch; margin: 0; color: var(--ink-soft); font-size: 15.5px; line-height: 1.6; overflow-wrap: anywhere }
+.book-success > p strong { color: var(--ink) }
+
+.book-badge { position: relative; width: 96px; height: 96px; display: grid; place-items: center }
+.book-badge svg { position: relative; z-index: 2; width: 96px; height: 96px; animation: book-pop .6s .1s cubic-bezier(.3,1.6,.5,1) both }
+.book-badge circle { fill: var(--blue-text); stroke: #aec3e0; stroke-width: 3; stroke-dasharray: 190; stroke-dashoffset: 190; animation: book-draw .6s .1s ease-out forwards }
+.book-badge path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 44; stroke-dashoffset: 44; animation: book-draw .4s .5s ease-out forwards }
+.book-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #aec3e0; animation: book-ring 1.2s .35s ease-out both }
+.book-ring.r2 { border-color: #2c3ea3; animation-delay: .55s }
+.book-bit {
+  position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; z-index: 1; opacity: 0;
+  animation: book-bit 1.25s calc(.35s + var(--delay)) cubic-bezier(.15,.7,.3,1) both;
+}
+
+.book-ticket {
+  display: flex; align-items: center; gap: 12px; width: min(340px, 100%); margin: 24px 0 18px; padding: 12px 14px;
+  text-align: left; background: #f3f6fb; border: 1px solid #e1e7f1; border-radius: 14px;
+  animation: book-in .6s .8s cubic-bezier(.2,.8,.2,1) both;
+}
+.book-ticket-ico { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #fff; color: var(--blue-text); box-shadow: 0 2px 8px -4px rgba(44,62,163,.4) }
+.book-ticket-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round }
+.book-ticket-copy { display: flex; flex-direction: column; min-width: 0; flex: 1 }
+.book-ticket-copy b { font-size: 14px }
+.book-ticket-copy small { font-size: 12.5px; color: #5f6470; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.book-ticket-tag {
+  flex: none; padding: 4px 10px; border-radius: 99px; background: var(--green-bg); color: #0f7a47; font-size: 12px; font-weight: 700;
+  animation: book-stamp .45s 1.2s cubic-bezier(.3,1.8,.5,1) both;
+}
+.book-again { border: 0; background: none; padding: 6px 4px; color: var(--blue-text); font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px }
+.book-again:hover { opacity: .75 }
+
+@keyframes book-in { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+@keyframes book-pop { from { transform: scale(.4) } to { transform: scale(1) } }
+@keyframes book-draw { to { stroke-dashoffset: 0 } }
+@keyframes book-ring { from { transform: scale(.8); opacity: .9 } to { transform: scale(2.1); opacity: 0 } }
+@keyframes book-bit {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(.4) }
+  70% { opacity: 1 }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 40px)) rotate(var(--rot)) scale(1) }
+}
+@keyframes book-stamp { from { opacity: 0; transform: scale(1.8) rotate(-8deg) } to { opacity: 1; transform: none } }
+
+@media (prefers-reduced-motion: reduce) {
+  .book-success, .book-badge svg, .book-ticket, .book-ticket-tag, .book-ring { animation: none }
+  .book-ring { display: none }
+  .book-badge circle, .book-badge path { animation: none; stroke-dashoffset: 0 }
+  .book-sending i { animation: none; opacity: .6 }
+}
+.contact-field input, .contact-field textarea { font-family: inherit }

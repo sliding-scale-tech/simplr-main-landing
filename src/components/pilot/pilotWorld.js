@@ -273,5 +273,12 @@ export function createPilotWorld(canvas){
     g.forEach(x=>x.dispose());m.forEach(x=>x.dispose());mats.clear()
     key.shadow.map?.dispose();renderer.dispose();renderer.forceContextLoss()
   }
-  return {draw,dispose}
+  // Compile all shaders before the first visible frame (parallel where supported).
+  async function warm(){
+    const w=canvas.clientWidth||800,h=canvas.clientHeight||600
+    renderer.setSize(w,h,false);W=w;H=h
+    camera.position.set(0,10,20);camera.lookAt(0,0,0);camera.updateProjectionMatrix()
+    await renderer.compileAsync(scene,camera).catch(()=>{})
+  }
+  return {draw,dispose,warm}
 }

@@ -13,6 +13,7 @@ import {
   Vector3, WebGLRenderer,
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { ramp } from './chapters'
 
@@ -52,7 +53,7 @@ export async function createWorld(mount, getProgress, aborted, canvas, context, 
   let renderer
   try {renderer=new WebGLRenderer({canvas,context,alpha:true,antialias:true})} catch {return null}
   const releaseRenderer=()=>{renderer.dispose();renderer.forceContextLoss()}
-  const gltf=await new GLTFLoader().loadAsync('/story/maple-house.glb').catch(()=>null)
+  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/story/maple-house.glb').catch(()=>null)
   if (!gltf) {releaseRenderer();return null}
   const scene=new Scene()
   const model=gltf.scene
@@ -69,7 +70,10 @@ export async function createWorld(mount, getProgress, aborted, canvas, context, 
 
   // Split the two residents so Maya can appear on her own for the call.
   const tenant=new Group(),fixer=new Group()
-  for (const child of [...people.children]) (child.position.x<0?tenant:fixer).add(child)
+  // The model is meshopt-quantized, so leaf transforms carry the dequantization: split by where
+  // each part actually sits, not by its raw position.
+  const side=new Box3(),mid=new Vector3();model.updateMatrixWorld(true)
+  for (const child of [...people.children]) (side.setFromObject(child).getCenter(mid).x<0?tenant:fixer).add(child)
   people.add(tenant,fixer)
   const handset=phone()
   handset.position.set(-.72,1.6,2.5);handset.rotation.set(-.15,.35,-.35)
@@ -209,6 +213,12 @@ export async function createWorld(mount, getProgress, aborted, canvas, context, 
     for(const m of materials){m.map?.dispose();m.dispose()}
     key.shadow.dispose();releaseRenderer()
   }
+  // Compile every shader up front (in parallel where the browser allows), so the first
+  // scroll into the story doesn't stall on shader compilation.
+  camera.position.set(8,8.9,13);camera.lookAt(0,2,0);camera.updateProjectionMatrix()
+  const hidden=[];scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true}})
+  await renderer.compileAsync(scene,camera).catch(()=>{})
+  for(const o of hidden)o.visible=false
   if(aborted()){dispose();return null}
   renderer.domElement.addEventListener('webglcontextlost',contextLost)
   renderer.domElement.addEventListener('webglcontextrestored',contextRestored)

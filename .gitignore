@@ -3,3 +3,4 @@ dist
 parity
 lighthouse
 .DS_Store
+lighthouse/

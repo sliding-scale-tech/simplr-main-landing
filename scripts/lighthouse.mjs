@@ -1,7 +1,7 @@
 // Runs Lighthouse against both routes, mobile + desktop, multiple runs each, and reports
 // performance/accessibility/best-practices/seo scores plus key metrics. Saves raw JSON per run to
 // lighthouse/. Usage:
-//   node scripts/lighthouse.mjs                       # localhost:4173, / and /demo
+//   node scripts/lighthouse.mjs                       # localhost:4173, /
 //   BASE=http://localhost:5500 PATHS=/index.html,/demo.html node scripts/lighthouse.mjs
 //   RUNS=5 node scripts/lighthouse.mjs
 import fs from 'node:fs'
@@ -16,7 +16,7 @@ const OUT_DIR = path.join(__dirname, '..', 'lighthouse')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 
 const BASE = process.env.BASE || 'http://localhost:4173'
-const PATHS = (process.env.PATHS || '/,/demo').split(',')
+const PATHS = (process.env.PATHS || '/').split(',')
 const RUNS = Number(process.env.RUNS || 3)
 const LABEL = process.env.LABEL || 'build'
 

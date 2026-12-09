@@ -33,50 +33,6 @@
 }
 
 /*
- * Navbar breakpoint fix (src/components/Navbar.jsx's `.nav--demo` modifier, applied only on the
- * Demo route). The two source pages genuinely define DIFFERENT responsive breakpoints for their
- * nav — index.html's (site.css) secondary nav-padding/logo-size steps are at 900px/640px/400px,
- * demo.html's (demo.css) are at 760px/460px (with no 900px-equivalent step at all) — even though
- * the 860px hamburger-menu threshold happens to match in both. Not a porting bug: two
- * independently-authored stylesheets that happen to look almost identical. Since Navbar is one
- * shared component, this restores demo.html's exact thresholds/values when on /demo, without
- * touching index.html's nav (which already matches site.css's own breakpoints with no override
- * needed). Higher specificity than site.css's bare `.nav-inner`/`.logo img`/`.nav-actions
- * .btn-black` rules (two classes vs one) guarantees these win regardless of import order.
- */
-@media (min-width: 761px) and (max-width: 900px) {
-  .nav--demo .nav-inner {
-    padding: 18px 32px; /* site.css's 900px step (16px 22px) doesn't apply to demo.html at all */
-  }
-}
-@media (max-width: 860px) {
-  .nav--demo .nav-actions .btn-black {
-    /* demo.css's own 860px step — site.css's 640px/400px steps would otherwise win here since
-       they're more specific to narrower widths but still "active" (max-width queries stack). */
-    padding: 10px 18px;
-    font-size: 13.5px;
-  }
-}
-@media (max-width: 760px) {
-  .nav--demo .nav-inner {
-    padding: 16px 18px;
-  }
-  .nav--demo .logo img {
-    width: 88px;
-  }
-}
-@media (max-width: 460px) {
-  .nav--demo .nav-inner {
-    padding: 12px 14px;
-    gap: 10px;
-  }
-  .nav--demo .nav-actions .btn-black {
-    padding: 8px 12px;
-    font-size: 12.5px;
-  }
-}
-
-/*
  * Heading-order a11y fixes (perf agent). Two headings jumped a level (Lighthouse "heading-order"):
  * Hero's "Live activity" was an h3 straight after the page's only h1, and each FAQ question was an
  * h4 straight after its section's h2. Fixed by retagging in Hero.jsx/Faq.jsx (h3->h2, h4->h3) and
@@ -95,14 +51,6 @@
   .faq-header h3 {
     font-size: 15.5px; /* mirrors site.css's 900px step for .faq-header h4 */
   }
-}
-.demo-page .cdw-checklist h2 {
-  /* mirrors demo.css's nested `.demo-page .cdw-checklist h4` rule (same fix, on /demo) */
-  margin: 0 0 18px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted-2);
 }
 
 /*
@@ -138,13 +86,6 @@
    so this actually wins instead of silently losing the cascade. */
 .p-step .step-tag {
   color: #696969; /* was #6b6b6b (bold) on #e9e9e9, 4.38:1 -> 4.52:1 */
-}
-/* demo.css's own rule is the scoped `.demo-page .cdw-status{...}` — match specificity so this wins. */
-.demo-page .cdw-status {
-  color: #11813a; /* was #16a34a (bold) on #e9f9ef, 3.02:1 -> 4.56:1 */
-}
-.demo-page .cdw-checklist h2 {
-  color: #767676; /* was var(--muted-2) #8b8b8b (bold) on #fff, 3.40:1 -> 4.54:1 */
 }
 
 /* Reviewed timeline state uses the existing brand blue for both label and dot. */

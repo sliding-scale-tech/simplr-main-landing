@@ -35,7 +35,7 @@ export default function Process() {
     const run = runway.current, stick = sticky.current, box = stage.current
     const reduce = matchMedia('(prefers-reduced-motion: reduce)')
     const mobile = matchMedia('(max-width: 900px)'), mid = matchMedia('(max-width: 1180px)')
-    let world = null, raf = 0, visible = false, closed = false, shown = 0, last = 0, active = -1, navH = 0
+    let world = null, requested = false, raf = 0, visible = false, closed = false, shown = 0, last = 0, active = -1, navH = 0
 
     const progress = () => {
       const nav = document.getElementById('nav')?.offsetHeight || 72
@@ -90,27 +90,27 @@ export default function Process() {
     }
     const kick = () => { if (!raf && !closed) raf = requestAnimationFrame(frame) }
 
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting
-      if (visible) {
-        kick()
-        if (!world && !box.classList.contains('no-gl')) {
-          import('../pilot/pilotWorld').then(({ createPilotWorld }) => {
-            if (closed) return
-            world = createPilotWorld(canvas.current)
-            box.classList.toggle('has-gl', !!world)
-            box.classList.toggle('no-gl', !world)
-            kick()
-          }).catch(() => box.classList.add('no-gl'))
-        }
-      }
-    }, { rootMargin: '400px 0px' })
-    io.observe(run)
+    // Render only while on screen; load and warm the scene well before it arrives.
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick() })
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || world || requested || box.classList.contains('no-gl')) return
+      requested = true; near.disconnect()
+      import('../pilot/pilotWorld').then(({ createPilotWorld }) => {
+        if (closed) return
+        const made = createPilotWorld(canvas.current)
+        if (!made) { box.classList.add('no-gl'); kick(); return }
+        made.warm().finally(() => {
+          if (closed) { made.dispose(); return }
+          world = made; box.classList.add('has-gl'); kick()
+        })
+      }).catch(() => box.classList.add('no-gl'))
+    }, { rootMargin: '1600px 0px' })
+    io.observe(run); near.observe(run)
     shown = progress(); update(shown, null)
     addEventListener('scroll', kick, { passive: true })
     addEventListener('resize', kick)
     return () => {
-      closed = true; io.disconnect(); cancelAnimationFrame(raf)
+      closed = true; io.disconnect(); near.disconnect(); cancelAnimationFrame(raf)
       removeEventListener('scroll', kick); removeEventListener('resize', kick)
       world?.dispose()
     }

@@ -3,7 +3,6 @@
 
 export const ROUTES = {
   home: '/',
-  demo: '/demo',
 }
 
 // In-page anchors on Home.
@@ -14,12 +13,6 @@ export const SECTIONS = [
 ]
 
 export const CONTACT_EMAIL = 'Faarid@slidingscale.xyz'
-
-// The real Simplr product's own auth pages (confirmed live at simplr.pro).
-export const EXTERNAL = {
-  signIn: 'https://www.simplr.pro/sign-in',
-  signUp: 'https://www.simplr.pro/sign-up',
-}
 
 export const SITE = {
   title: 'Simplr | Revenue Operations for Property Managers',

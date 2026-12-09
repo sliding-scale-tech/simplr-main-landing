@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { EXTERNAL } from '../../config/site'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { centred, chapters, clamp, ramp } from './chapters'
 
 function HeroCopy() {
@@ -9,7 +7,6 @@ function HeroCopy() {
       <h1>From answering your next lead to managing your <em>entire portfolio.</em></h1>
       <p>Let your AI assistant answer inquiries, qualify leads, and book tours while your team manages properties, maintenance, rent payments, and owner reports in one connected workspace.</p>
       <div className="opening-actions">
-        <a href={EXTERNAL.signIn} target="_blank" rel="noopener" className="btn btn-outline">Try Demo</a>
         <a href="#contact" className="btn btn-black">Book a Call</a>
       </div>
     </div>
@@ -27,7 +24,6 @@ function SummaryCopy({ active }) {
       </ul>
       <div className="opening-actions">
         <a href="#contact" className="btn btn-black">Book a Call</a>
-        <Link to="/demo" className="btn btn-outline">Hear a sample call</Link>
       </div>
     </div>
   )
@@ -116,8 +112,21 @@ export default function WorkOrderStory() {
     return () => mq.removeEventListener('change',change)
   }, [])
 
-  useEffect(() => {
-    let frame=0, closed=false, loading=false, lastKey='', shown=null, lastTime=0
+  // Layout effect: the stage is placed before the first paint, so it never jumps into place.
+  useLayoutEffect(() => {
+    let frame=0, closed=false, loading=false, lastKey='', shown=null, lastTime=0, warm=false
+    // Warm the 3D world before the first scroll: on the visitor's first sign of activity, or
+    // a few seconds after the page settles, so the first journey into the story no longer
+    // waits on downloads and shader compiles (and first paint never competes with them).
+    const arm=()=>{if(warm||closed)return;warm=true;lastKey='';schedule()}
+    const wake=['pointermove','pointerdown','touchstart','keydown','wheel']
+    const opts={passive:true,once:true}
+    let idleTimer=0
+    const settle=()=>{
+      idleTimer=setTimeout(()=>('requestIdleCallback' in window?requestIdleCallback(arm,{timeout:1500}):arm()),3000)
+    }
+    if (document.readyState==='complete') settle(); else addEventListener('load',settle,{once:true})
+    for (const type of wake) addEventListener(type,arm,opts)
     // The story eases toward the scroll position instead of jumping to it, so a key press
     // or wheel notch glides through the scene (scrolling itself is never hijacked).
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -224,7 +233,7 @@ export default function WorkOrderStory() {
       set('--caption-alpha',ramp(.075,.1,p)*(1-ramp(.885,.9,p)))
       set('--summary-alpha',ramp(.935,.985,p))
 
-      if (!still && !loading && p>0 && p<1 && rect.bottom>navHeight) {
+      if (!still && !loading && (p>0||warm) && p<1 && rect.bottom>navHeight) {
         loading=true
         const canvas=document.createElement('canvas')
         const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'})
@@ -277,7 +286,8 @@ export default function WorkOrderStory() {
     window.addEventListener('scroll',schedule,{passive:true})
     window.addEventListener('resize',schedule)
     return ()=>{
-      closed=true;cancelAnimationFrame(frame);observer.disconnect()
+      closed=true;cancelAnimationFrame(frame);observer.disconnect();clearTimeout(idleTimer)
+      removeEventListener('load',settle);for (const type of wake) removeEventListener(type,arm,opts)
       window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)
       api.current?.dispose();api.current=null;points.current=null
     }
@@ -299,7 +309,7 @@ export default function WorkOrderStory() {
           <figure className="property-stage" ref={anchor} aria-label={chapter.alt}>
             <div className="studio-ring" aria-hidden="true"/>
             <div className="model-ground" aria-hidden="true"/>
-            <img className="model-poster" src={'/story/'+chapter.image+'.webp'} alt="" fetchPriority={index===0?'high':'auto'} />
+            <img className="model-poster" src={'/story/'+chapter.image+'.webp'} srcSet={`/story/${chapter.image}-480.webp 480w, /story/${chapter.image}-640.webp 640w, /story/${chapter.image}.webp 920w`} sizes="(max-width: 760px) 88vw, 46vw" width="920" height="800" alt="" fetchPriority={index===0?'high':'auto'} />
             <div className="film-mount" ref={filmMount} aria-hidden="true"/>
           </figure>
           <div className="world-canvas" ref={stage} aria-hidden="true"/>

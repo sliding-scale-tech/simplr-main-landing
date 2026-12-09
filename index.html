@@ -12,8 +12,13 @@
          why only the latin subset needs preloading (this site is English-only; latin-ext, whose
          unicode-range never matches any character actually on the page, is never fetched). -->
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The hero's first frame is this poster; preloading lets it paint before the app script runs. -->
+    <link rel="preload" as="image" href="/story/residence.webp" imagesrcset="/story/residence-480.webp 480w, /story/residence-640.webp 640w, /story/residence.webp 920w" imagesizes="(max-width: 760px) 88vw, 46vw" fetchpriority="high" />
+    <meta name="theme-color" content="#eef1f6" />
     <!-- Meta Pixel Code -->
 <script>
+// Loaded after the page has finished loading, so tracking never competes with first paint.
+addEventListener('load',function(){setTimeout(function(){
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -24,6 +29,7 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '1229165636135373');
 fbq('track', 'PageView');
+},1200)});
 </script>
   </head>
   <body>
