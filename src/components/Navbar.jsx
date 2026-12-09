@@ -1,11 +1,10 @@
 import { Link, useLocation } from 'react-router-dom'
-import { EXTERNAL, ROUTES, SECTIONS } from '../config/site'
+import { ROUTES, SECTIONS } from '../config/site'
 
 /**
  * Site nav. Markup mirrors the source 1:1 so the global stylesheet applies unchanged, except the
- * CTA slot: at Umar's request this no longer links to the demo/contact section (the source's own
- * design) — it's Sign In + Sign Up, pointing at the real Simplr product's own auth pages
- * (https://www.simplr.pro/sign-in / /sign-up, confirmed live).
+ * CTA slot: a single Book a Call button that jumps to the contact form (Dec 9: the Sign In / Sign Up
+ * buttons were removed site-wide; Book a Call is the only conversion path).
  *
  * The two source pages actually defined different responsive breakpoints for this nav area
  * (900/640/400px vs 760/460px — see the `.nav--demo` CSS in globals.css) even though it's one
@@ -33,12 +32,9 @@ export default function Navbar() {
           ))}
         </nav>
         <div className="nav-actions">
-          <a href={EXTERNAL.signIn} target="_blank" rel="noopener" className="btn btn-outline btn-sm">
-            Sign In
-          </a>
-          <a href={EXTERNAL.signUp} target="_blank" rel="noopener" className="btn btn-black btn-sm">
-            Sign Up
-          </a>
+          <Link to={`${ROUTES.home}#contact`} className="btn btn-black btn-sm nav-cta">
+            Book a Call
+          </Link>
           <button className="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu">
             <span></span>
           </button>

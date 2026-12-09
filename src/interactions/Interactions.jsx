@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { CONTACT_EMAIL } from '../config/site'
 
 /**
  * Mount point for the site's shared vanilla-JS behaviours, ported 1:1 from
@@ -12,7 +11,7 @@ import { CONTACT_EMAIL } from '../config/site'
  *    Navbar is a permanent, never-unmounted component (rendered by App outside <Routes>), so
  *    these run once on mount via event delegation, no re-init needed.
  *  - Route-dependent: dot-icon grid builder, reveal-on-scroll, count-up numbers, the two
- *    accordions, the contact form, and the process-section scroll-jacking. These all depend on
+ *    accordions, and the process-section scroll-jacking. These all depend on
  *    DOM nodes owned by whichever page is currently routed (Home vs Demo), so they re-run (with
  *    teardown) whenever `pathname` changes, mirroring the source's per-page <script> block.
  */
@@ -230,76 +229,6 @@ export default function Interactions() {
     wireAccordion('.faq-item')
 
     return () => teardowns.forEach((fn) => fn())
-  }, [pathname])
-
-  /* ============ CONTACT FORM (route-dependent) ============ */
-  useEffect(() => {
-    const form = document.getElementById('contactForm')
-    const note = document.getElementById('contactFormNote')
-    if (!form) return
-    const submitBtn = form.querySelector('.contact-submit')
-
-    const onSubmit = (e) => {
-      e.preventDefault()
-      const name = (form.name.value || '').trim()
-      const email = (form.email.value || '').trim()
-      const subject = (form.subject.value || '').trim()
-      const message = (form.message.value || '').trim()
-
-      if (!name || !email || !subject || !message) {
-        note.textContent = 'Please fill in all fields.'
-        note.style.color = 'var(--red-text)'
-        return
-      }
-
-      if (submitBtn) submitBtn.disabled = true
-      note.style.color = 'var(--ink-soft)'
-      note.textContent = 'Sending…'
-
-      fetch('https://formsubmit.co/ajax/' + CONTACT_EMAIL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          _subject: 'Simplr contact: ' + subject,
-          subject,
-          message,
-          _template: 'table',
-        }),
-      })
-        .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
-        .then((result) => {
-          // FormSubmit.co returns HTTP 200 even when it DIDN'T deliver the message (e.g. the
-          // "this form needs activation" case we hit in testing) — the real signal is the JSON
-          // body's own `success` field, not the HTTP status. Checking only `result.ok` (as the
-          // original source did) means a visitor can be told "message sent" while nothing arrives.
-          if (!result.ok || result.data?.success !== 'true') {
-            throw new Error((result.data && result.data.message) || 'Send failed')
-          }
-          note.style.color = 'var(--green-text)'
-          note.textContent = "Thanks, your message was sent. We'll get back to you soon."
-          form.reset()
-        })
-        .catch(() => {
-          // Fallback: open the visitor's mail client addressed to the Simplr inbox
-          const body = 'Name: ' + name + '\nEmail: ' + email + '\n\n' + message
-          const mailto =
-            'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)
-          note.style.color = 'var(--ink-soft)'
-          note.textContent = 'Opening your email client…'
-          window.location.href = mailto
-        })
-        .finally(() => {
-          if (submitBtn) submitBtn.disabled = false
-        })
-    }
-
-    form.addEventListener('submit', onSubmit)
-    return () => form.removeEventListener('submit', onSubmit)
   }, [pathname])
 
   /* ============ PROCESS SECTION: scroll-jacked steps + parallax (route-dependent) ============ */

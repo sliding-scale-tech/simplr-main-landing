@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { EXTERNAL } from '../../config/site'
 import { centred, chapters, clamp, ramp } from './chapters'
 
 function HeroCopy() {
@@ -9,7 +8,7 @@ function HeroCopy() {
       <h1>From answering your next lead to managing your <em>entire portfolio.</em></h1>
       <p>Let your AI assistant answer inquiries, qualify leads, and book tours while your team manages properties, maintenance, rent payments, and owner reports in one connected workspace.</p>
       <div className="opening-actions">
-        <a href={EXTERNAL.signIn} target="_blank" rel="noopener" className="btn btn-outline">Try Demo</a>
+        <Link to="/demo" className="btn btn-outline">Try Demo</Link>
         <a href="#contact" className="btn btn-black">Book a Call</a>
       </div>
     </div>
