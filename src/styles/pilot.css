@@ -100,3 +100,10 @@
   .pilot-steps button, .pilot-body, .pilot-num, .pc-checks i { transition: none }
   .pilot-card { transform: none }
 }
+@media (max-width: 900px) and (max-height: 720px) {
+  .pilot-body { display: none !important }
+  .pilot-steps li.is-active button { padding: 10px 12px 12px }
+  .pilot-card ul li:nth-child(n+3), .pc-note { display: none }
+  .pilot-card { padding: 12px }
+  .pc-head { margin-top: 8px }
+}
