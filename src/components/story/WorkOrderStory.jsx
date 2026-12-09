@@ -119,7 +119,10 @@ export default function WorkOrderStory() {
   }, [])
 
   useEffect(() => {
-    let frame=0, closed=false, loading=false, lastKey=''
+    let frame=0, closed=false, loading=false, lastKey='', shown=null, lastTime=0
+    // The story eases toward the scroll position instead of jumping to it, so a key press
+    // or wheel notch glides through the scene (scrolling itself is never hijacked).
+    const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
     const el=story.current, scene=stage.current, sticky=pin.current
     const outer=el.querySelector('.story-runway')
     const nav=document.querySelector('#nav')
@@ -187,12 +190,21 @@ export default function WorkOrderStory() {
       set('--tech-alpha',ramp(.81,.845,p)*(1-ramp(.885,.91,p)))
     }
 
-    function update() {
+    function update(now=performance.now()) {
       frame=0
       const navHeight=Math.round(nav?.getBoundingClientRect().height||64)
       el.style.setProperty('--nav-h',navHeight+'px')
       const rect=outer.getBoundingClientRect()
-      const p=still ? chapters[manual].position : clamp((navHeight-rect.top)/Math.max(1,outer.offsetHeight-sticky.offsetHeight))
+      const target=still ? chapters[manual].position : clamp((navHeight-rect.top)/Math.max(1,outer.offsetHeight-sticky.offsetHeight))
+      if (shown===null||still||calm) shown=target
+      else {
+        const dt=Math.min(.05,Math.max(.001,(now-lastTime)/1000))
+        shown+=(target-shown)*(1-Math.exp(-dt/.32))
+        if (Math.abs(target-shown)<.0003) shown=target
+      }
+      lastTime=now
+      if (shown!==target) schedule()
+      const p=shown
       const W=sticky.clientWidth, H=sticky.clientHeight
       const key=p+':'+W+'x'+H
       if (key===lastKey) return

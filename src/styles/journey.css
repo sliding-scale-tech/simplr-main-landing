@@ -16,7 +16,7 @@
 
 /* ---------- Stage ---------- */
 .work-story { background: var(--sky-0); --centred: 0; --caption-alpha: 0; --summary-alpha: 0; --phone-alpha: 0; --tech-alpha: 0 }
-.story-runway { height: calc(100svh - var(--nav-h) + 640svh) }
+.story-runway { height: calc(100svh - var(--nav-h) + 860svh) }
 .story-sticky {
   position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h));
   display: flex; flex-direction: column; justify-content: center; overflow: clip; isolation: isolate;
@@ -186,7 +186,7 @@
 
 /* ---------- Mobile ---------- */
 @media (max-width: 760px) {
-  .story-runway { height: calc(100svh - var(--nav-h) + 540svh) }
+  .story-runway { height: calc(100svh - var(--nav-h) + 720svh) }
   .story-sticky { height: calc(100svh - var(--nav-h)); justify-content: flex-start }
   .slot-centre { left: 0; right: 0; top: 0; bottom: auto; height: 58% }
   .story-main { display: flex; flex-direction: column; justify-content: flex-start; gap: 0; width: 100%; padding: 0 var(--gutter) }
