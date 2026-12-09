@@ -157,7 +157,7 @@
 .story-bar { display: grid; grid-template-columns: 1fr auto 1fr }
 .story-bar .chapter-nav { justify-self: center }
 @media (max-width: 760px) { .story-bar { grid-template-columns: 1fr } .story-bar .chapter-nav { justify-self: stretch } }
-/* Hero: Try Demo needs to stand off the sky gradient. */
+/* Hero: outline buttons need to stand off the sky gradient. */
 .opening-actions .btn-outline { background: #fff; border: 1.5px solid #b9c7e2; color: var(--blue-text); box-shadow: 0 10px 24px -16px rgba(44, 62, 163, .55) }
 .opening-actions .btn-outline:hover { border-color: var(--blue-text); background: #fff; box-shadow: 0 14px 28px -16px rgba(44, 62, 163, .6) }
 

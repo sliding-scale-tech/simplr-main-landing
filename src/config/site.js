@@ -3,7 +3,6 @@
 
 export const ROUTES = {
   home: '/',
-  demo: '/demo',
 }
 
 // In-page anchors on Home.

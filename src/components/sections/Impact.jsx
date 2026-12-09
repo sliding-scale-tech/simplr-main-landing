@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 
 export default function Impact() {
   return (
@@ -15,7 +14,7 @@ export default function Impact() {
             <h3>Never let a lead go cold</h3>
             <p>Every call and text gets answered the moment it comes in, day or night.</p>
             <span className="tagline">No more voicemails nobody hears until Monday.</span>
-            <Link to="/demo" className="btn btn-black">See It In Action</Link>
+            <a href="#contact" className="btn btn-black">Book a Call</a>
           </div>
           <div className="impact-card-right">
             <div className="impact-head">
