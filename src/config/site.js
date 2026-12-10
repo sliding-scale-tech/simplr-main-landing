@@ -18,8 +18,6 @@ export const SITE = {
   title: 'Simplr | Revenue Operations for Property Managers',
   description:
     'Simplr answers, qualifies, and books tours for every rental inquiry, day or night, so residential property managers never lose a lead to a missed call.',
-  // Placeholder domain, same pattern as the original (a slidingscale.xyz subdomain) — NOT
-  // simplr.pro itself, which is a separate, already-live site this deploy doesn't own. Update
-  // once the real production domain for this rebrand is known.
-  url: 'https://simplr.slidingscale.xyz/',
+  // Production domain: simplr.pro is attached to this site's Vercel project (apex redirects to www).
+  url: 'https://www.simplr.pro/',
 }
