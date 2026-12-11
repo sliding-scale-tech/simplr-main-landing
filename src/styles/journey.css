@@ -270,4 +270,4 @@
    (moving it never repaints the page), and layout inside the overlay box stays inside it.
    Same approach as the cards in the "Go From Call to Live" section. */
 .story-overlays { contain: layout style }
-.property-stage, .window-marker, .completion-pin, .call-phone, .approval-seal, .tech-app { will-change: transform, opacity }
+.property-stage, .window-marker, .completion-pin, .call-phone, .story-paper, .approval-seal, .tech-app { will-change: transform, opacity }

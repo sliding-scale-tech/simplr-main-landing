@@ -187,7 +187,10 @@ export default function WorkOrderStory() {
       let side=mobile?gutter:tx-pw-Math.max(36,W*.035), limit=mobile?bottom:captionTop
       if (!mobile) {
         const capRight=(cap?cap.left:gutter)+Math.min(410,W*.32)
-        if (side<capRight+20) {side=capRight+28;limit=H-92}
+        // Blend between the two placements over 60px instead of switching, so the card never
+        // teleports when Maya drifts across the boundary.
+        const k=ramp(capRight+80,capRight+20,side)
+        side=lerp(side,Math.max(side,capRight+28),k);limit=lerp(captionTop,H-92,k)
       }
       const [phx,phy]=fit(side,py-phh*.45,pw,phh,limit)
       const phoneIn=ramp(.2,.228,p), phoneOut=ramp(.34,.375,p)
@@ -244,7 +247,7 @@ export default function WorkOrderStory() {
         // continuous. When the loop wakes from rest the elapsed time is idle time, not a frame:
         // count it as one frame so the first step never leaps.
         const dt=resting?1/60:Math.min(.05,Math.max(.001,(now-lastTime)/1000))
-        const omega=2/.34, x=omega*dt, decay=1/(1+x+.48*x*x+.235*x*x*x)
+        const omega=2/.38, x=omega*dt, decay=1/(1+x+.48*x*x+.235*x*x*x)
         const change=shown-target, temp=(velocity+omega*change)*dt
         velocity=(velocity-omega*temp)*decay
         shown=target+(change+temp)*decay
