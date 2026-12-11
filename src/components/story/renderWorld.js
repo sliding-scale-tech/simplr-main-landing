@@ -83,7 +83,7 @@ export async function createWorld(mount, getProgress, aborted, canvas, context, 
 
   scene.add(new HemisphereLight(0xfff9e9,0xcfdbdc,2.05),new AmbientLight(0xffffff,.25))
   const key=new DirectionalLight(0xffe7ca,2.7)
-  key.position.set(-5,9,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024)
+  key.position.set(-5,9,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048)
   Object.assign(key.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:.2,far:30})
   key.shadow.normalBias=.022;key.shadow.bias=-.00018
   scene.add(key)
@@ -183,11 +183,14 @@ export async function createWorld(mount, getProgress, aborted, canvas, context, 
   // Frame budget guard: the canvas covers the whole stage, so on a slow GPU (or a 4K screen)
   // the pixel ratio steps down a notch rather than dropping frames. Fast machines never change.
   const maxRatio=Math.min(devicePixelRatio||1,1.5)
-  let ratio=maxRatio,lastDraw=0,slow=0,fast=0
+  let ratio=maxRatio,lastDraw=0,slow=0,fast=0,refresh=16.7
   function pace(now) {
     const gap=now-lastDraw;lastDraw=now
     if (gap<=0||gap>120) return // idle, or the first frame after a pause
-    if (gap>22){slow++;fast=0}else{fast++;if(fast>240)slow=0}
+    // Judge against this display's own refresh (60, 120 Hz ProMotion, 144 Hz...), not a fixed
+    // 60 Hz budget: a frame counts as slow when it takes clearly longer than one refresh.
+    refresh=Math.min(refresh*1.01,gap)
+    if (gap>refresh*1.6){slow++;fast=0}else{fast++;if(fast>240)slow=0}
     if (slow>=20&&ratio>1){ratio=Math.max(1,ratio-.25);slow=0;renderer.setPixelRatio(ratio);lastW=0}
   }
 
