@@ -115,7 +115,7 @@ export default function WorkOrderStory() {
   // Layout effect: the stage is placed before the first paint, so it never jumps into place.
   useLayoutEffect(() => {
     let frame=0, closed=false, loading=false, lastKey='', shown=null, lastTime=0, warm=false
-    let lastNav=-1, lastIndex=-1, lastOpening=''
+    let lastNav=-1, lastIndex=-1, lastOpening='', velocity=0, resting=true
     // Warm the 3D world before the first scroll: on the visitor's first sign of activity, or
     // a few seconds after the page settles, so the first journey into the story no longer
     // waits on downloads and shader compiles (and first paint never competes with them).
@@ -236,14 +236,21 @@ export default function WorkOrderStory() {
       // frame, so this never forces a layout.
       const rect=outer.getBoundingClientRect()
       const target=still ? chapters[manual].position : clamp((navHeight-rect.top)/m.runway)
-      if (shown===null||still||calm) shown=target
+      if (shown===null||still||calm) {shown=target;velocity=0}
       else {
-        // Same easing as the steps section: frame-rate independent, so a slow frame
-        // catches up instead of stalling the glide.
-        const dt=Math.min(.1,Math.max(.001,(now-lastTime)/1000))
-        shown+=(target-shown)*(1-Math.exp(-dt/.32))
-        if (Math.abs(target-shown)<.0002) shown=target
+        // A critically damped spring (position and speed both ease), not a plain lerp. A lerp
+        // jumps to full speed on each wheel notch, which reads as stutter here because one notch
+        // moves the camera a long way. The spring ramps speed up and down, so the glide stays
+        // continuous. When the loop wakes from rest the elapsed time is idle time, not a frame:
+        // count it as one frame so the first step never leaps.
+        const dt=resting?1/60:Math.min(.05,Math.max(.001,(now-lastTime)/1000))
+        const omega=2/.34, x=omega*dt, decay=1/(1+x+.48*x*x+.235*x*x*x)
+        const change=shown-target, temp=(velocity+omega*change)*dt
+        velocity=(velocity-omega*temp)*decay
+        shown=target+(change+temp)*decay
+        if (Math.abs(target-shown)<.00015&&Math.abs(velocity)<.0005) {shown=target;velocity=0}
       }
+      resting=shown===target
       lastTime=now
       if (shown!==target) schedule()
       const p=shown
