@@ -265,3 +265,9 @@
 }
 /* Mobile: the technician card already says the job is done, so the window pin steps aside while it shows. */
 @media (max-width: 760px) { .completion-pin { opacity: calc(var(--done-alpha) * (1 - var(--tech-alpha))) } }
+
+/* Smooth frames: the overlays move every frame, so each rides on its own compositor layer
+   (moving it never repaints the page), and layout inside the overlay box stays inside it.
+   Same approach as the cards in the "Go From Call to Live" section. */
+.story-overlays { contain: layout style }
+.property-stage, .window-marker, .completion-pin, .call-phone, .approval-seal, .tech-app { will-change: transform, opacity }

@@ -115,6 +115,7 @@ export default function WorkOrderStory() {
   // Layout effect: the stage is placed before the first paint, so it never jumps into place.
   useLayoutEffect(() => {
     let frame=0, closed=false, loading=false, lastKey='', shown=null, lastTime=0, warm=false
+    let lastNav=-1, lastIndex=-1, lastOpening=''
     // Warm the 3D world before the first scroll: on the visitor's first sign of activity, or
     // a few seconds after the page settles, so the first journey into the story no longer
     // waits on downloads and shader compiles (and first paint never competes with them).
@@ -133,14 +134,42 @@ export default function WorkOrderStory() {
     const el=story.current, scene=stage.current, sticky=pin.current
     const outer=el.querySelector('.story-runway')
     const nav=document.querySelector('#nav')
-    const set=(name,value)=>sticky.style.setProperty(name,value)
+    // Smoothness: every frame reads nothing from the page. Sizes are measured once (and again
+    // whenever something resizes), then each frame only writes. Values are written to the
+    // element that uses them, and only when they change, so the browser restyles a few small
+    // boxes instead of the whole stage, with no forced layouts mid-frame.
+    const overlays=sticky.querySelector('.story-overlays'), summary=sticky.querySelector('.summary-copy')
+    const targets={ax:anchor.current,ay:anchor.current,aw:anchor.current,ah:anchor.current,centred:anchor.current,
+      'stage-bottom':scene,'caption-alpha':caption.current,'summary-alpha':summary}
+    const written=new Map()
+    const set=(name,value)=>{
+      const target=targets[name.slice(2)]||overlays
+      if (typeof value==='number') value=String(Math.round(value*10000)/10000)
+      else if (value.endsWith('px')) value=(Math.round(parseFloat(value)*100)/100)+'px'
+      if (written.get(name)===value) return
+      written.set(name,value);target.style.setProperty(name,value)
+    }
+    const m={}
+    function measure() {
+      const box=sticky.getBoundingClientRect()
+      m.W=sticky.clientWidth;m.H=sticky.clientHeight
+      m.navHeight=Math.round(nav?.getBoundingClientRect().height||64)
+      m.runway=Math.max(1,outer.offsetHeight-sticky.offsetHeight)
+      m.dock=relRect(dock.current,box);m.centre=relRect(centre.current,box)
+      const cap=caption.current?.getBoundingClientRect()
+      m.cap=cap?{top:cap.top-box.top,left:cap.left-box.left,height:cap.height}:null
+      const ph=phoneEl.current, screen=ph.querySelector('.call-screen')
+      m.phone={w:ph.offsetWidth,h:ph.offsetHeight}
+      m.screen={x:screen.offsetLeft,y:screen.offsetTop,w:screen.offsetWidth,h:screen.offsetHeight}
+      m.tech={w:techEl.current.offsetWidth,h:techEl.current.offsetHeight}
+    }
 
     function layoutOverlays(p, f, W, H) {
       const pts=points.current||Object.fromEntries(Object.entries(fallbackPoints).map(([k,[x,y]])=>[k,[f.x+x*f.w,f.y+y*f.h]]))
       const mobile=W<761
       const gutter=Math.max(16,Math.min(84,W*.05))
-      const cap=caption.current?.getBoundingClientRect(), stickyBox=sticky.getBoundingClientRect()
-      const captionTop=mobile?H-90:Math.min(cap&&cap.height?cap.top-stickyBox.top-18:H,H-90-Math.max(cap?.height||0,H<700?150:190))
+      const cap=m.cap
+      const captionTop=mobile?H-90:Math.min(cap&&cap.height?cap.top-18:H,H-90-Math.max(cap?.height||0,H<700?150:190))
       const bottom=mobile?f.y+f.h-8:H-90
       const fit=(x,y,w,h,limit=bottom)=>[Math.min(Math.max(x,gutter),W-gutter-w),Math.max(12,Math.min(y,limit-h))]
 
@@ -151,13 +180,13 @@ export default function WorkOrderStory() {
       set('--done-alpha',ramp(.82,.85,p)*(1-ramp(.885,.91,p)))
 
       // The phone sits beside Maya; the paper rides in its screen until the call ends.
-      const ph=phoneEl.current, pw=ph.offsetWidth, phh=ph.offsetHeight
+      const pw=m.phone.w, phh=m.phone.h
       const [tx]=pts.tenant, [,py]=pts.phone
       // Desktop: left of Maya, but never over the caption card: if it would overlap,
       // it moves to the centre-left, just right of the caption, at full height.
       let side=mobile?gutter:tx-pw-Math.max(36,W*.035), limit=mobile?bottom:captionTop
       if (!mobile) {
-        const capRight=(cap?cap.left-stickyBox.left:gutter)+Math.min(410,W*.32)
+        const capRight=(cap?cap.left:gutter)+Math.min(410,W*.32)
         if (side<capRight+20) {side=capRight+28;limit=H-92}
       }
       const [phx,phy]=fit(side,py-phh*.45,pw,phh,limit)
@@ -166,8 +195,8 @@ export default function WorkOrderStory() {
       set('--phone-alpha',phoneIn*(1-phoneOut))
       set('--b1',ramp(.232,.245,p));set('--b2',ramp(.26,.273,p));set('--b3',ramp(.29,.303,p))
 
-      const screen=ph.querySelector('.call-screen')
-      const sx=phx+screen.offsetLeft, sy=phy+(1-phoneIn)*24+screen.offsetTop
+      const screen={offsetWidth:m.screen.w,offsetHeight:m.screen.h}
+      const sx=phx+m.screen.x, sy=phy+(1-phoneIn)*24+m.screen.y
       const size=mobile?Math.min(200,W*.5):Math.min(260,Math.max(210,W*.17))
       const morph=ramp(.345,.40,p)
       const cx=f.x+f.w/2, cy=f.y+f.h*(mobile?.48:.46)
@@ -190,7 +219,7 @@ export default function WorkOrderStory() {
       set('--seal-alpha',ramp(.655,.672,p)*(1-ramp(.735,.755,p)))
 
       // The technician's app beside him at the finish.
-      const te=techEl.current, tw=te.offsetWidth, th=te.offsetHeight
+      const tw=m.tech.w, th=m.tech.h
       const [kx,ky]=pts.tech
       const [tax,tay]=fit(mobile?W-gutter-tw:Math.max(kx+Math.max(40,W*.04),f.x+f.w*.7),mobile?f.y+f.h-th-6:ky-th*.35,tw,th)
       set('--tech-x',tax+'px');set('--tech-y',tay+'px')
@@ -199,32 +228,37 @@ export default function WorkOrderStory() {
 
     function update(now=performance.now()) {
       frame=0
-      const navHeight=Math.round(nav?.getBoundingClientRect().height||64)
-      el.style.setProperty('--nav-h',navHeight+'px')
+      if (closed) return
+      if (!m.W) measure()
+      const navHeight=m.navHeight
+      if (navHeight!==lastNav) {lastNav=navHeight;el.style.setProperty('--nav-h',navHeight+'px')}
+      // The only read per frame: where the runway is. Nothing has been written yet this
+      // frame, so this never forces a layout.
       const rect=outer.getBoundingClientRect()
-      const target=still ? chapters[manual].position : clamp((navHeight-rect.top)/Math.max(1,outer.offsetHeight-sticky.offsetHeight))
+      const target=still ? chapters[manual].position : clamp((navHeight-rect.top)/m.runway)
       if (shown===null||still||calm) shown=target
       else {
-        const dt=Math.min(.05,Math.max(.001,(now-lastTime)/1000))
+        // Same easing as the steps section: frame-rate independent, so a slow frame
+        // catches up instead of stalling the glide.
+        const dt=Math.min(.1,Math.max(.001,(now-lastTime)/1000))
         shown+=(target-shown)*(1-Math.exp(-dt/.32))
-        if (Math.abs(target-shown)<.0003) shown=target
+        if (Math.abs(target-shown)<.0002) shown=target
       }
       lastTime=now
       if (shown!==target) schedule()
       const p=shown
-      const W=sticky.clientWidth, H=sticky.clientHeight
+      const W=m.W, H=m.H
       const key=p+':'+W+'x'+H
       if (key===lastKey) return
       lastKey=key
       position.current=p
       const active=chapters.findLastIndex(item=>p>=item.start)
-      setIndex(active)
-      el.style.setProperty('--story-progress',p)
-      el.style.setProperty('--opening-alpha',1-ramp(.012,.06,p))
+      if (active!==lastIndex) {lastIndex=active;setIndex(active)}
+      const opening=String(Math.round((1-ramp(.012,.06,p))*10000)/10000)
+      if (opening!==lastOpening) {lastOpening=opening;el.style.setProperty('--opening-alpha',opening)}
 
       // Glide the stage box between the docked hero slot and the centred stage.
-      const box=sticky.getBoundingClientRect()
-      const a=relRect(dock.current,box), b=relRect(centre.current,box), c=centred(p)
+      const a=m.dock, b=m.centre, c=centred(p)
       const f={x:lerp(a.x,b.x,c),y:lerp(a.y,b.y,c),w:lerp(a.w,b.w,c),h:lerp(a.h,b.h,c)}
       frameRef.current=f
       set('--ax',f.x+'px');set('--ay',f.y+'px');set('--aw',f.w+'px');set('--ah',f.h+'px')
@@ -247,7 +281,7 @@ export default function WorkOrderStory() {
           else {api.current=world;lastKey='';schedule()}
         }).catch(()=>{}) // The chapter art remains usable without accelerated graphics.
       }
-      if (rect.bottom>=navHeight && rect.top<innerHeight) api.current?.draw(p,f)
+      if (rect.bottom>=navHeight && rect.top<innerHeight) api.current?.draw(p,f,W,H)
       layoutOverlays(p,f,W,H)
     }
 
@@ -281,8 +315,10 @@ export default function WorkOrderStory() {
       window.scrollTo({top:top+(still?0:chapters[active].position*(outer.offsetHeight-sticky.offsetHeight)),behavior:'instant'})
     }
     update()
-    const observer=new ResizeObserver(()=>{lastKey='';schedule()})
-    observer.observe(outer);observer.observe(sticky);if(nav)observer.observe(nav)
+    // Re-measure only when something actually changes size (viewport, fonts, chapter copy,
+    // the mobile dock easing between heights). The callback runs after layout, so it is cheap.
+    const observer=new ResizeObserver(()=>{measure();lastKey='';schedule()})
+    for (const node of [outer,sticky,nav,dock.current,centre.current,caption.current,phoneEl.current,techEl.current]) if (node) observer.observe(node)
     window.addEventListener('scroll',schedule,{passive:true})
     window.addEventListener('resize',schedule)
     return ()=>{

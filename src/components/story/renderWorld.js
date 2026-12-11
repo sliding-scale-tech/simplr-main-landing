@@ -102,7 +102,7 @@ export async function createWorld(mount, getProgress, aborted, canvas, context, 
   const windowAt=new Vector3(),phoneAt=new Vector3(),stampAt=new Vector3(),docAt=new Vector3()
   const techAt=new Vector3(),tenantAt=new Vector3(),projected=new Vector3()
   const closeView=new Vector3(2.35,2.38,10.98),officeView=new Vector3(3.3,4.96,11)
-  let lastW=0,lastH=0,lost=false
+  let lastW=0,lastH=0,lost=false,shown=false
 
   function place(p) {
     const inspect=ramp(.03,.13,p)
@@ -180,27 +180,39 @@ export async function createWorld(mount, getProgress, aborted, canvas, context, 
     return width
   }
 
-  function draw(p, frame) {
+  // Frame budget guard: the canvas covers the whole stage, so on a slow GPU (or a 4K screen)
+  // the pixel ratio steps down a notch rather than dropping frames. Fast machines never change.
+  const maxRatio=Math.min(devicePixelRatio||1,1.5)
+  let ratio=maxRatio,lastDraw=0,slow=0,fast=0
+  function pace(now) {
+    const gap=now-lastDraw;lastDraw=now
+    if (gap<=0||gap>120) return // idle, or the first frame after a pause
+    if (gap>22){slow++;fast=0}else{fast++;if(fast>240)slow=0}
+    if (slow>=20&&ratio>1){ratio=Math.max(1,ratio-.25);slow=0;renderer.setPixelRatio(ratio);lastW=0}
+  }
+
+  function draw(p, frame, width, height) {
     if(lost||aborted())return
-    const w=mount.clientWidth,h=mount.clientHeight
+    const w=width||mount.clientWidth,h=height||mount.clientHeight
     if (!w||!h)return
+    pace(performance.now())
     if (w!==lastW||h!==lastH){renderer.setSize(w,h,false);lastW=w;lastH=h}
     const f=frame&&frame.w>0&&frame.h>0?frame:{x:0,y:0,w,h}
-    const width=place(p)
-    const worldWidth=width*Math.max(1,(f.w/f.h)/1.16)
+    const span=place(p)
+    const worldWidth=span*Math.max(1,(f.w/f.h)/1.16)
     const upp=worldWidth/f.w,cx=f.x+f.w/2,cy=f.y+f.h/2
     camera.left=-cx*upp;camera.right=(w-cx)*upp
     camera.top=cy*upp;camera.bottom=-(h-cy)*upp
     camera.position.copy(eye);camera.lookAt(target);camera.updateProjectionMatrix()
     for (const ring of rings) ring.quaternion.copy(camera.quaternion)
     renderer.render(scene,camera)
-    mount.parentElement.classList.add('has-world')
+    if (!shown){shown=true;mount.parentElement.classList.add('has-world')}
     if (onPoints) {
       const at=v=>{projected.copy(v).project(camera);return [(projected.x+1)/2*w,(1-projected.y)/2*h]}
       onPoints({window:at(windowAt),phone:at(phoneAt),stamp:at(stampAt),doc:at(docAt),tenant:at(tenantAt),tech:at(techAt)})
     }
   }
-  function contextLost(e){e.preventDefault();lost=true;mount.parentElement?.classList.remove('has-world')}
+  function contextLost(e){e.preventDefault();lost=true;shown=false;mount.parentElement?.classList.remove('has-world')}
   function contextRestored(){lost=false;draw(getProgress())}
   function dispose(){
     renderer.domElement.removeEventListener('webglcontextlost',contextLost)
